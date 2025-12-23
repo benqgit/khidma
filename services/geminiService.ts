@@ -1,7 +1,7 @@
-
+// @google/genai guidelines followed: Using process.env.API_KEY directly for initialization.
 import { GoogleGenAI, Type } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 export const getSmartServiceInterpretation = async (prompt: string, lang: 'fr' | 'ar') => {
   try {

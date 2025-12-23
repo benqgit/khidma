@@ -1,14 +1,14 @@
-
 // @google/genai guidelines followed: Using process.env.API_KEY directly for initialization.
+import { GoogleGenAI } from "@google/genai";
 import React, { useState, useMemo, useEffect } from 'react';
 import { LanguageProvider, useLanguage } from './components/LanguageContext';
 import Layout from './components/Layout';
 import Hero from './components/Hero';
-// Fix: Import TRANSLATIONS which was missing and causing a reference error.
 import { CATEGORIES, TRANSLATIONS } from './constants';
 import ServiceCard from './components/ServiceCard';
 import ProviderRegistration from './components/ProviderRegistration';
 import ServiceRequestForm from './components/ServiceRequestForm';
+import ProviderProfile from './components/ProviderProfile';
 import AuthModal from './components/AuthModal';
 import { Provider } from './types';
 
@@ -23,6 +23,7 @@ const MOCK_PROVIDERS: Provider[] = [
     rating: 4.90,
     reviewsCount: 669,
     priceStarting: 25.50,
+    phone: '0661234567',
     isVerified: true,
     isTop: true,
     isFast: true,
@@ -30,7 +31,10 @@ const MOCK_PROVIDERS: Provider[] = [
     isExcellentOffer: true,
     isHighlyRequested: true,
     avatar: 'https://i.pravatar.cc/150?u=mohamed',
-    portfolio: ['https://picsum.photos/seed/work1/400/300'],
+    portfolio: [
+      'https://images.unsplash.com/photo-1584622781564-1d9876a13d00?auto=format&fit=crop&q=80&w=800',
+      'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&q=80&w=800'
+    ],
     realizedCount: 34,
     diploma: { fr: 'CAP en bio-nettoyage', ar: 'شهادة في التنظيف البيولوجي' },
     experience: { fr: '2 à 4 ans', ar: '2 إلى 4 سنوات' },
@@ -47,8 +51,8 @@ const MOCK_PROVIDERS: Provider[] = [
       date: { fr: 'Il y a 16 heures', ar: 'منذ 16 ساعة' }
     },
     bio: {
-      fr: 'Professionnel du nettoyage éco-responsable.',
-      ar: 'محترف تنظيف مسؤول بيئيا.'
+      fr: 'Professionnel du nettoyage éco-responsable avec une grande attention aux détails. Je m\'engage à utiliser des produits respectueux de l\'environnement pour la santé de votre foyer.',
+      ar: 'محترف تنظيف مسؤول بيئيا مع اهتمام كبير بالتفاصيل. ألتزم باستخدام منتجات صديقة للبيئة من أجل صحة منزلك.'
     }
   },
   {
@@ -61,11 +65,14 @@ const MOCK_PROVIDERS: Provider[] = [
     rating: 4.75,
     reviewsCount: 124,
     priceStarting: 150.00,
+    phone: '0671234567',
     isVerified: true,
     isTop: true,
     isFast: true,
     avatar: 'https://i.pravatar.cc/150?u=youssef',
-    portfolio: ['https://picsum.photos/seed/work2/400/300'],
+    portfolio: [
+      'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=800'
+    ],
     realizedCount: 89,
     experience: { fr: 'plus de 10 ans', ar: 'أكثر من 10 سنوات' },
     equipment: { fr: 'Outillage complet plomberie', ar: 'معدات سباكة كاملة' },
@@ -80,8 +87,8 @@ const MOCK_PROVIDERS: Provider[] = [
       date: { fr: 'Il y a 2 jours', ar: 'منذ يومين' }
     },
     bio: {
-      fr: 'Spécialiste plomberie et chauffage.',
-      ar: 'متخصص سباكة وتدفئة.'
+      fr: 'Spécialiste plomberie et chauffage. Intervention rapide pour toutes vos urgences de fuites ou d\'installations sanitaires.',
+      ar: 'متخصص سباكة وتدفئة. تدخل سريع لجميع حالات الطوارئ المتعلقة بالتسربات أو التركيبات الصحية.'
     }
   },
   {
@@ -94,11 +101,14 @@ const MOCK_PROVIDERS: Provider[] = [
     rating: 4.85,
     reviewsCount: 45,
     priceStarting: 80.00,
+    phone: '0651234567',
     isVerified: true,
     isTop: false,
     isFast: true,
     avatar: 'https://i.pravatar.cc/150?u=karim',
-    portfolio: ['https://picsum.photos/seed/paint/400/300'],
+    portfolio: [
+      'https://images.unsplash.com/photo-1589939705384-5185138a0470?auto=format&fit=crop&q=80&w=800'
+    ],
     realizedCount: 22,
     experience: { fr: '5 ans', ar: '5 سنوات' },
     equipment: { fr: 'Pinceaux, Rouleaux, Pistolet', ar: 'فرش، بكرات، مسدس صباغة' },
@@ -107,8 +117,8 @@ const MOCK_PROVIDERS: Provider[] = [
       { fr: 'Conseils déco', ar: 'نصائح ديكور' }
     ],
     bio: {
-      fr: 'Expert en peinture intérieure et extérieure.',
-      ar: 'خبير في الصباغة الداخلية والخارجية.'
+      fr: 'Expert en peinture intérieure et extérieure. J\'aide mes clients à choisir les meilleures couleurs pour transformer leur espace de vie.',
+      ar: 'خبير في الصباغة الداخلية والخارجية. أساعد عملائي في اختيار أفضل الألوان لتحويل مساحة معيشتهم.'
     }
   }
 ];
@@ -116,9 +126,10 @@ const MOCK_PROVIDERS: Provider[] = [
 interface LandingProps {
   onJoinPro: () => void;
   onPostRequest: () => void;
+  onViewProfile: (provider: Provider) => void;
 }
 
-const Landing: React.FC<LandingProps> = ({ onJoinPro, onPostRequest }) => {
+const Landing: React.FC<LandingProps> = ({ onJoinPro, onPostRequest, onViewProfile }) => {
   const { t, language, isRTL } = useLanguage();
   
   const [searchParams, setSearchParams] = useState({
@@ -205,7 +216,11 @@ const Landing: React.FC<LandingProps> = ({ onJoinPro, onPostRequest }) => {
           {filteredProviders.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-10">
               {filteredProviders.map((provider) => (
-                <ServiceCard key={provider.id} provider={provider} />
+                <ServiceCard 
+                  key={provider.id} 
+                  provider={provider} 
+                  onViewProfile={() => onViewProfile(provider)}
+                />
               ))}
             </div>
           ) : (
@@ -229,6 +244,7 @@ const Landing: React.FC<LandingProps> = ({ onJoinPro, onPostRequest }) => {
         <div className="max-w-7xl mx-auto px-4 text-center">
           <h2 className="text-4xl font-black mb-6">{t('joinProTitle')}</h2>
           <p className="text-xl text-blue-100 mb-10">{t('joinProSubtitle')}</p>
+          {/* Fix: Using onJoinPro instead of handleJoinPro which was not available in this scope */}
           <button onClick={onJoinPro} className="bg-white text-blue-900 px-10 py-5 rounded-2xl font-black text-lg hover:bg-blue-50 transition-all">{t('joinProCTA')}</button>
         </div>
       </section>
@@ -237,27 +253,38 @@ const Landing: React.FC<LandingProps> = ({ onJoinPro, onPostRequest }) => {
 };
 
 const App: React.FC = () => {
-  const [currentView, setCurrentView] = useState<'landing' | 'registration' | 'request-form'>('landing');
+  const [currentView, setCurrentView] = useState<'landing' | 'registration' | 'request-form' | 'profile-view'>('landing');
+  const [selectedProvider, setSelectedProvider] = useState<Provider | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState<'login' | 'register'>('login');
-  const [nextAction, setNextAction] = useState<string | null>(null);
+  const [nextAction, setNextAction] = useState<{view: string, data?: any} | null>(null);
 
   const handleJoinPro = () => {
     if (currentUser) setCurrentView('registration');
-    else { setAuthInitialMode('register'); setNextAction('registration'); setIsAuthModalOpen(true); }
+    else { setAuthInitialMode('register'); setNextAction({view: 'registration'}); setIsAuthModalOpen(true); }
   };
 
   const handlePostRequest = () => {
     if (currentUser) setCurrentView('request-form');
-    else { setAuthInitialMode('login'); setNextAction('request-form'); setIsAuthModalOpen(true); }
+    else { setAuthInitialMode('login'); setNextAction({view: 'request-form'}); setIsAuthModalOpen(true); }
+  };
+
+  const handleViewProfile = (provider: Provider) => {
+    setSelectedProvider(provider);
+    setCurrentView('profile-view');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleAuthSuccess = (user: any) => {
     setCurrentUser(user);
     setIsAuthModalOpen(false);
-    if (nextAction === 'registration') setCurrentView('registration');
-    else if (nextAction === 'request-form') setCurrentView('request-form');
+    if (nextAction?.view === 'registration') setCurrentView('registration');
+    else if (nextAction?.view === 'request-form') setCurrentView('request-form');
+    else if (nextAction?.view === 'profile-view') {
+      setSelectedProvider(nextAction.data);
+      setCurrentView('profile-view');
+    }
     setNextAction(null);
   };
 
@@ -270,11 +297,25 @@ const App: React.FC = () => {
         onLogout={() => { setCurrentUser(null); setCurrentView('landing'); }}
       >
         {currentView === 'landing' ? (
-          <Landing onJoinPro={handleJoinPro} onPostRequest={handlePostRequest} />
+          <Landing onJoinPro={handleJoinPro} onPostRequest={handlePostRequest} onViewProfile={handleViewProfile} />
         ) : currentView === 'registration' ? (
           <ProviderRegistration currentUser={currentUser} onComplete={() => setCurrentView('landing')} />
-        ) : (
+        ) : currentView === 'request-form' ? (
           <ServiceRequestForm onCancel={() => setCurrentView('landing')} onSubmit={(data) => { console.log(data); setCurrentView('landing'); alert(TRANSLATIONS[document.documentElement.lang as 'fr' | 'ar'].requestSuccess); }} />
+        ) : (
+          <ProviderProfile 
+            provider={selectedProvider!} 
+            currentUser={currentUser}
+            onBack={() => setCurrentView('landing')} 
+            onLoginRequired={() => {
+              setAuthInitialMode('login');
+              setNextAction({view: 'profile-view', data: selectedProvider});
+              setIsAuthModalOpen(true);
+            }}
+            onDiscuss={() => {
+              // Optionnel: logic supplémentaire lors du clic sur Continuer
+            }}
+          />
         )}
         
         <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} onSuccess={handleAuthSuccess} initialMode={authInitialMode} />

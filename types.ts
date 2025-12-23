@@ -35,6 +35,7 @@ export interface Provider {
   rating: number;
   reviewsCount: number;
   priceStarting: number;
+  phone: string; // Ajout du numéro de téléphone
   bio: { fr: string; ar: string };
   isVerified: boolean;
   isTop: boolean;
