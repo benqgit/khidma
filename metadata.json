@@ -1,0 +1,8 @@
+{
+  "name": "Khidma.ma - Plateforme de Services Maroc",
+  "description": "Plateforme bilingue (Arabe/Français) de mise en relation entre prestataires et clients au Maroc. Inscription simplifiée, recherche intelligente et intégration WhatsApp.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ]
+}
