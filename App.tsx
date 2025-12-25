@@ -155,6 +155,7 @@ const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState<'login' | 'register'>('login');
+  const [authInitialAccountType, setAuthInitialAccountType] = useState<'client' | 'provider'>('client');
   const [nextAction, setNextAction] = useState<{view: string, data?: any, intent?: 'details' | 'dispute'} | null>(null);
 
   // Dynamic disputes state
@@ -162,12 +163,22 @@ const App: React.FC = () => {
 
   const handleJoinPro = () => {
     if (currentUser?.type === 'provider') setCurrentView('registration');
-    else { setAuthInitialMode('register'); setNextAction({view: 'registration'}); setIsAuthModalOpen(true); }
+    else { 
+      setAuthInitialMode('register'); 
+      setAuthInitialAccountType('provider');
+      setNextAction({view: 'registration'}); 
+      setIsAuthModalOpen(true); 
+    }
   };
 
   const handlePostRequest = () => {
     if (currentUser) setCurrentView('request-form');
-    else { setAuthInitialMode('login'); setNextAction({view: 'request-form'}); setIsAuthModalOpen(true); }
+    else { 
+      setAuthInitialMode('login'); 
+      setAuthInitialAccountType('client');
+      setNextAction({view: 'request-form'}); 
+      setIsAuthModalOpen(true); 
+    }
   };
 
   const handleViewProfile = (provider: Provider) => {
@@ -268,8 +279,16 @@ const App: React.FC = () => {
   return (
     <LanguageProvider>
       <Layout 
-        onLogin={() => { setAuthInitialMode('login'); setIsAuthModalOpen(true); }} 
-        onRegister={() => { setAuthInitialMode('register'); setIsAuthModalOpen(true); }} 
+        onLogin={() => { 
+          setAuthInitialMode('login'); 
+          setAuthInitialAccountType('client');
+          setIsAuthModalOpen(true); 
+        }} 
+        onRegister={() => { 
+          setAuthInitialMode('register'); 
+          setAuthInitialAccountType('client');
+          setIsAuthModalOpen(true); 
+        }} 
         currentUser={currentUser}
         onLogout={() => { setCurrentUser(null); setCurrentView('landing'); }}
         onFindService={handleFindService}
@@ -315,7 +334,13 @@ const App: React.FC = () => {
           />
         )}
         
-        <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} onSuccess={handleAuthSuccess} initialMode={authInitialMode} />
+        <AuthModal 
+          isOpen={isAuthModalOpen} 
+          onClose={() => setIsAuthModalOpen(false)} 
+          onSuccess={handleAuthSuccess} 
+          initialMode={authInitialMode}
+          initialAccountType={authInitialAccountType}
+        />
       </Layout>
     </LanguageProvider>
   );

@@ -186,7 +186,7 @@ export const MOCK_PROVIDERS: Provider[] = [
     ],
     bio: {
       fr: 'Professionnel du nettoyage éco-responsable avec une grande attention aux détails. Je m\'engage à utiliser des produits respectueux de l\'environnement pour la santé de votre foyer.',
-      ar: 'محترف تنظيف مسؤول بيئيا مع اهتمام كبير بالتفاصيل. ألتزم باستخدام منتجات صديقة للبيئة من أجل صحة منزلك.'
+      ar: 'محترف تنظيف مسؤول بيئيا avec اهتمام كبير بالتفاصيل. ألتزم باستخدام منتجات صديقة للبيئة من أجل صحة منزلك.'
     }
   }
 ];
@@ -349,6 +349,14 @@ export const TRANSLATIONS = {
     reviewPhotosLabel: "Photos de la prestation",
     reviewSubmit: "Publier l'avis",
     reviewSuccess: "Merci pour votre avis ! Il sera publié après modération.",
+    passwordStrength: "Force du mot de passe",
+    strength0: "Trop faible",
+    strength1: "Faible",
+    strength2: "Moyen",
+    strength3: "Bon",
+    strength4: "Robuste",
+    verificationSent: "Vérification envoyée !",
+    resendTimer: "Renvoyer dans",
   },
   ar: {
     appName: "خدمة.ما",
@@ -498,5 +506,13 @@ export const TRANSLATIONS = {
     reviewPhotosLabel: "صور الخدمة",
     reviewSubmit: "نشر التقييم",
     reviewSuccess: "شكراً على تقييمك! سيتم نشره بعد المراجعة.",
+    passwordStrength: "قوة كلمة المرور",
+    strength0: "ضعيفة جداً",
+    strength1: "ضعيفة",
+    strength2: "متوسطة",
+    strength3: "جيدة",
+    strength4: "قوية جداً",
+    verificationSent: "تم إرسال التحقق!",
+    resendTimer: "إعادة الإرسال بعد",
   }
 };
