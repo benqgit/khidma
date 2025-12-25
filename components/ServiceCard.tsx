@@ -108,7 +108,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ provider, onViewProfile }) =>
       </div>
 
       {/* Footer Actions */}
-      <div className="mt-auto space-y-5 text-center">
+      <div className="mt-auto text-center">
         <button 
           onClick={onViewProfile}
           className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-6 rounded-2xl shadow-[0_12px_30px_rgba(37,99,235,0.2)] transition-all flex items-center justify-center gap-3 active:scale-[0.97]"
@@ -117,12 +117,6 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ provider, onViewProfile }) =>
           <svg className={`w-6 h-6 ${isRTL ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M14 5l7 7m0 0l-7 7m7-7H3" />
           </svg>
-        </button>
-        <button 
-          onClick={onViewProfile}
-          className={`inline-block text-blue-600 font-black text-lg hover:underline underline-offset-8 transition-all`}
-        >
-          {t('viewProfile')}
         </button>
       </div>
     </div>

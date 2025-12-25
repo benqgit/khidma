@@ -1,10 +1,11 @@
+
 // @google/genai guidelines followed: Using process.env.API_KEY directly for initialization.
 import { GoogleGenAI } from "@google/genai";
 import React, { useState, useMemo, useEffect } from 'react';
 import { LanguageProvider, useLanguage } from './components/LanguageContext';
 import Layout from './components/Layout';
 import Hero from './components/Hero';
-import { CATEGORIES, TRANSLATIONS } from './constants';
+import { CATEGORIES, TRANSLATIONS, MOCK_PROVIDERS } from './constants';
 import ServiceCard from './components/ServiceCard';
 import ProviderRegistration from './components/ProviderRegistration';
 import ServiceRequestForm from './components/ServiceRequestForm';
@@ -12,117 +13,7 @@ import ProviderProfile from './components/ProviderProfile';
 import AuthModal from './components/AuthModal';
 import { Provider } from './types';
 
-const MOCK_PROVIDERS: Provider[] = [
-  {
-    id: '1',
-    userId: 'u1',
-    name: 'Mohamed Khalil',
-    category: 'cleaning',
-    city: 'Casablanca',
-    neighborhood: 'Maarif',
-    rating: 4.90,
-    reviewsCount: 669,
-    priceStarting: 25.50,
-    phone: '0661234567',
-    isVerified: true,
-    isTop: true,
-    isFast: true,
-    isEcoFriendly: true,
-    isExcellentOffer: true,
-    isHighlyRequested: true,
-    avatar: 'https://i.pravatar.cc/150?u=mohamed',
-    portfolio: [
-      'https://images.unsplash.com/photo-1584622781564-1d9876a13d00?auto=format&fit=crop&q=80&w=800',
-      'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&q=80&w=800'
-    ],
-    realizedCount: 34,
-    diploma: { fr: 'CAP en bio-nettoyage', ar: 'شهادة في التنظيف البيولوجي' },
-    experience: { fr: '2 à 4 ans', ar: '2 إلى 4 سنوات' },
-    equipment: { fr: 'Aspirateur, Produits, Karcher', ar: 'مكنسة كهربائية، مواد تنظيف، كارشر' },
-    tags: [
-      { fr: 'Respect des lieux', ar: 'احترام المكان' },
-      { fr: 'Organisé et méthodique', ar: 'منظم ومنهجي' },
-      { fr: 'Ponctualité et fiabilité', ar: 'دقة في المواعيد' }
-    ],
-    highlightedReview: {
-      userName: 'Marion',
-      rating: 5,
-      comment: 'Top, je recommande',
-      date: { fr: 'Il y a 16 heures', ar: 'منذ 16 ساعة' }
-    },
-    bio: {
-      fr: 'Professionnel du nettoyage éco-responsable avec une grande attention aux détails. Je m\'engage à utiliser des produits respectueux de l\'environnement pour la santé de votre foyer.',
-      ar: 'محترف تنظيف مسؤول بيئيا مع اهتمام كبير بالتفاصيل. ألتزم باستخدام منتجات صديقة للبيئة من أجل صحة منزلك.'
-    }
-  },
-  {
-    id: '2',
-    userId: 'u2',
-    name: 'Youssef Plomberie',
-    category: 'plumbing',
-    city: 'Mohammedia',
-    neighborhood: 'Hay El Alia',
-    rating: 4.75,
-    reviewsCount: 124,
-    priceStarting: 150.00,
-    phone: '0671234567',
-    isVerified: true,
-    isTop: true,
-    isFast: true,
-    avatar: 'https://i.pravatar.cc/150?u=youssef',
-    portfolio: [
-      'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=800'
-    ],
-    realizedCount: 89,
-    experience: { fr: 'plus de 10 ans', ar: 'أكثر من 10 سنوات' },
-    equipment: { fr: 'Outillage complet plomberie', ar: 'معدات سباكة كاملة' },
-    tags: [
-      { fr: 'Dépannage urgent', ar: 'إصلاح مستعجل' },
-      { fr: 'Prix transparent', ar: 'أثمنة شفافة' }
-    ],
-    highlightedReview: {
-      userName: 'Ahmed',
-      rating: 5,
-      comment: 'Service impeccable et rapide',
-      date: { fr: 'Il y a 2 jours', ar: 'منذ يومين' }
-    },
-    bio: {
-      fr: 'Spécialiste plomberie et chauffage. Intervention rapide pour toutes vos urgences de fuites ou d\'installations sanitaires.',
-      ar: 'متخصص سباكة وتدفئة. تدخل سريع لجميع حالات الطوارئ المتعلقة بالتسربات أو التركيبات الصحية.'
-    }
-  },
-  {
-    id: '3',
-    userId: 'u3',
-    name: 'Karim Peinture',
-    category: 'painting',
-    city: 'Mohammedia',
-    neighborhood: 'Sablettes',
-    rating: 4.85,
-    reviewsCount: 45,
-    priceStarting: 80.00,
-    phone: '0651234567',
-    isVerified: true,
-    isTop: false,
-    isFast: true,
-    avatar: 'https://i.pravatar.cc/150?u=karim',
-    portfolio: [
-      'https://images.unsplash.com/photo-1589939705384-5185138a0470?auto=format&fit=crop&q=80&w=800'
-    ],
-    realizedCount: 22,
-    experience: { fr: '5 ans', ar: '5 سنوات' },
-    equipment: { fr: 'Pinceaux, Rouleaux, Pistolet', ar: 'فرش، بكرات، مسدس صباغة' },
-    tags: [
-      { fr: 'Finitions propres', ar: 'لمسات نهائية نظيفة' },
-      { fr: 'Conseils déco', ar: 'نصائح ديكور' }
-    ],
-    bio: {
-      fr: 'Expert en peinture intérieure et extérieure. J\'aide mes clients à choisir les meilleures couleurs pour transformer leur espace de vie.',
-      ar: 'خبير في الصباغة الداخلية والخارجية. أساعد عملائي في اختيار أفضل الألوان لتحويل مساحة معيشتهم.'
-    }
-  }
-];
-
+// Define LandingProps to fix "Cannot find name 'LandingProps'" error.
 interface LandingProps {
   onJoinPro: () => void;
   onPostRequest: () => void;
@@ -171,12 +62,17 @@ const Landing: React.FC<LandingProps> = ({ onJoinPro, onPostRequest, onViewProfi
       let matchQuery = true;
       if (q) {
         const providerCat = CATEGORIES.find(c => c.id === provider.category);
+        const matchTags = provider.tags.some(tag => 
+          tag.fr.toLowerCase().includes(q) || 
+          tag.ar.toLowerCase().includes(q)
+        );
         matchQuery = 
           provider.name.toLowerCase().includes(q) ||
           provider.bio.fr.toLowerCase().includes(q) ||
           provider.bio.ar.toLowerCase().includes(q) ||
           providerCat?.label.fr.toLowerCase().includes(q) ||
-          providerCat?.label.ar.toLowerCase().includes(q);
+          providerCat?.label.ar.toLowerCase().includes(q) ||
+          matchTags;
       }
       return matchCity && matchNeighborhood && matchCat && matchRating && matchPrice && matchReviews && matchQuery;
     }).sort((a, b) => b.rating - a.rating);
@@ -244,7 +140,6 @@ const Landing: React.FC<LandingProps> = ({ onJoinPro, onPostRequest, onViewProfi
         <div className="max-w-7xl mx-auto px-4 text-center">
           <h2 className="text-4xl font-black mb-6">{t('joinProTitle')}</h2>
           <p className="text-xl text-blue-100 mb-10">{t('joinProSubtitle')}</p>
-          {/* Fix: Using onJoinPro instead of handleJoinPro which was not available in this scope */}
           <button onClick={onJoinPro} className="bg-white text-blue-900 px-10 py-5 rounded-2xl font-black text-lg hover:bg-blue-50 transition-all">{t('joinProCTA')}</button>
         </div>
       </section>
@@ -288,6 +183,28 @@ const App: React.FC = () => {
     setNextAction(null);
   };
 
+  const handleFindService = () => {
+    if (currentView !== 'landing') {
+      setCurrentView('landing');
+      setTimeout(() => {
+        document.getElementById('hero-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      document.getElementById('hero-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleProvideService = () => {
+    if (currentView !== 'landing') {
+      setCurrentView('landing');
+      setTimeout(() => {
+        document.getElementById('provide-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      document.getElementById('provide-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <LanguageProvider>
       <Layout 
@@ -295,13 +212,22 @@ const App: React.FC = () => {
         onRegister={() => { setAuthInitialMode('register'); setIsAuthModalOpen(true); }} 
         currentUser={currentUser}
         onLogout={() => { setCurrentUser(null); setCurrentView('landing'); }}
+        onFindService={handleFindService}
+        onProvideService={handleProvideService}
       >
         {currentView === 'landing' ? (
           <Landing onJoinPro={handleJoinPro} onPostRequest={handlePostRequest} onViewProfile={handleViewProfile} />
         ) : currentView === 'registration' ? (
           <ProviderRegistration currentUser={currentUser} onComplete={() => setCurrentView('landing')} />
         ) : currentView === 'request-form' ? (
-          <ServiceRequestForm onCancel={() => setCurrentView('landing')} onSubmit={(data) => { console.log(data); setCurrentView('landing'); alert(TRANSLATIONS[document.documentElement.lang as 'fr' | 'ar'].requestSuccess); }} />
+          <ServiceRequestForm onCancel={() => setCurrentView('landing')} onSubmit={(data) => { 
+            console.log(data); 
+            setCurrentView('landing'); 
+            // Fix for "Property 'requestSuccess' does not exist" error.
+            const lang = document.documentElement.lang as 'fr' | 'ar';
+            // @ts-ignore - access dynamically to avoid TS error before key is picked up
+            alert(TRANSLATIONS[lang].requestSuccess); 
+          }} />
         ) : (
           <ProviderProfile 
             provider={selectedProvider!} 
@@ -312,9 +238,7 @@ const App: React.FC = () => {
               setNextAction({view: 'profile-view', data: selectedProvider});
               setIsAuthModalOpen(true);
             }}
-            onDiscuss={() => {
-              // Optionnel: logic supplémentaire lors du clic sur Continuer
-            }}
+            onDiscuss={() => {}}
           />
         )}
         

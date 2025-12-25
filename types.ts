@@ -30,12 +30,13 @@ export interface Provider {
   userId: string;
   name: string;
   category: string;
+  categorySubServices?: string[]; // Liste des sous-services (ex: ["Nettoyage vitres", "Repassage"])
   city: string;
   neighborhood?: string;
   rating: number;
   reviewsCount: number;
   priceStarting: number;
-  phone: string; // Ajout du numéro de téléphone
+  phone: string;
   bio: { fr: string; ar: string };
   isVerified: boolean;
   isTop: boolean;

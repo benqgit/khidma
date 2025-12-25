@@ -9,17 +9,24 @@ interface LayoutProps {
   onRegister: () => void;
   currentUser?: any;
   onLogout?: () => void;
+  onFindService?: () => void;
+  onProvideService?: () => void;
 }
 
-const Layout: React.FC<LayoutProps> = ({ children, onLogin, onRegister, currentUser, onLogout }) => {
+const Layout: React.FC<LayoutProps> = ({ 
+  children, 
+  onLogin, 
+  onRegister, 
+  currentUser, 
+  onLogout,
+  onFindService,
+  onProvideService
+}) => {
   const { language, toggleLanguage, t, isRTL } = useLanguage();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+  const handleNavClick = (callback?: () => void) => {
+    if (callback) callback();
     setIsMenuOpen(false);
   };
 
@@ -30,15 +37,24 @@ const Layout: React.FC<LayoutProps> = ({ children, onLogin, onRegister, currentU
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-4">
-              <a href="#" className="text-2xl font-bold text-blue-800 tracking-tight flex items-center gap-2">
+              <button 
+                onClick={() => handleNavClick(onFindService)}
+                className="text-2xl font-bold text-blue-800 tracking-tight flex items-center gap-2"
+              >
                 <span className="text-blue-600">🇲🇦</span>
                 {t('appName')}
-              </a>
+              </button>
               <nav className="hidden md:flex space-x-8 items-center px-6">
-                <button onClick={() => scrollToSection('hero-section')} className="text-gray-600 hover:text-blue-600 font-medium px-4 transition-colors">
+                <button 
+                  onClick={() => handleNavClick(onFindService)} 
+                  className="text-gray-600 hover:text-blue-600 font-medium px-4 transition-colors"
+                >
                   {t('findService')}
                 </button>
-                <button onClick={() => scrollToSection('provide-section')} className="text-gray-600 hover:text-blue-600 font-medium px-4 transition-colors">
+                <button 
+                  onClick={() => handleNavClick(onProvideService)} 
+                  className="text-gray-600 hover:text-blue-600 font-medium px-4 transition-colors"
+                >
                   {t('provideService')}
                 </button>
               </nav>
@@ -83,8 +99,8 @@ const Layout: React.FC<LayoutProps> = ({ children, onLogin, onRegister, currentU
         {/* Mobile Menu */}
         {isMenuOpen && (
           <div className="md:hidden bg-white border-t px-4 py-4 flex flex-col gap-4 shadow-xl">
-             <button onClick={() => scrollToSection('hero-section')} className="text-gray-700 font-bold text-start py-2">{t('findService')}</button>
-             <button onClick={() => scrollToSection('provide-section')} className="text-gray-700 font-bold text-start py-2">{t('provideService')}</button>
+             <button onClick={() => handleNavClick(onFindService)} className="text-gray-700 font-bold text-start py-2">{t('findService')}</button>
+             <button onClick={() => handleNavClick(onProvideService)} className="text-gray-700 font-bold text-start py-2">{t('provideService')}</button>
              <div className="flex flex-col gap-2 pt-4 border-t">
                {currentUser ? (
                  <button onClick={onLogout} className="text-red-600 font-bold py-2 text-start">{t('logout')}</button>
