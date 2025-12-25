@@ -8,12 +8,13 @@ import Hero from './components/Hero';
 import { CATEGORIES, TRANSLATIONS, MOCK_PROVIDERS } from './constants';
 import ServiceCard from './components/ServiceCard';
 import ProviderRegistration from './components/ProviderRegistration';
+import ClientRegistration from './components/ClientRegistration';
 import ServiceRequestForm from './components/ServiceRequestForm';
 import ProviderProfile from './components/ProviderProfile';
 import AuthModal from './components/AuthModal';
-import { Provider } from './types';
+import ProviderDashboard from './components/ProviderDashboard';
+import { Provider, Dispute, DisputeMessage } from './types';
 
-// Define LandingProps to fix "Cannot find name 'LandingProps'" error.
 interface LandingProps {
   onJoinPro: () => void;
   onPostRequest: () => void;
@@ -148,15 +149,19 @@ const Landing: React.FC<LandingProps> = ({ onJoinPro, onPostRequest, onViewProfi
 };
 
 const App: React.FC = () => {
-  const [currentView, setCurrentView] = useState<'landing' | 'registration' | 'request-form' | 'profile-view'>('landing');
+  const [currentView, setCurrentView] = useState<'landing' | 'registration' | 'client-registration' | 'request-form' | 'profile-view' | 'dashboard'>('landing');
+  const [profileViewIntent, setProfileViewIntent] = useState<'details' | 'dispute'>('details');
   const [selectedProvider, setSelectedProvider] = useState<Provider | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState<'login' | 'register'>('login');
-  const [nextAction, setNextAction] = useState<{view: string, data?: any} | null>(null);
+  const [nextAction, setNextAction] = useState<{view: string, data?: any, intent?: 'details' | 'dispute'} | null>(null);
+
+  // Dynamic disputes state
+  const [disputes, setDisputes] = useState<Dispute[]>([]);
 
   const handleJoinPro = () => {
-    if (currentUser) setCurrentView('registration');
+    if (currentUser?.type === 'provider') setCurrentView('registration');
     else { setAuthInitialMode('register'); setNextAction({view: 'registration'}); setIsAuthModalOpen(true); }
   };
 
@@ -167,6 +172,7 @@ const App: React.FC = () => {
 
   const handleViewProfile = (provider: Provider) => {
     setSelectedProvider(provider);
+    setProfileViewIntent('details');
     setCurrentView('profile-view');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -174,36 +180,90 @@ const App: React.FC = () => {
   const handleAuthSuccess = (user: any) => {
     setCurrentUser(user);
     setIsAuthModalOpen(false);
-    if (nextAction?.view === 'registration') setCurrentView('registration');
-    else if (nextAction?.view === 'request-form') setCurrentView('request-form');
-    else if (nextAction?.view === 'profile-view') {
+
+    // If it's a direct intent (like opening a dispute or joining as pro)
+    if (nextAction?.view === 'registration') {
+      setCurrentView('registration');
+    } else if (nextAction?.view === 'request-form') {
+      setCurrentView('request-form');
+    } else if (nextAction?.view === 'profile-view') {
       setSelectedProvider(nextAction.data);
+      setProfileViewIntent(nextAction.intent || 'details');
       setCurrentView('profile-view');
+    } else {
+      // Logic for new registration vs simple login
+      if (authInitialMode === 'register') {
+        setCurrentView(user.type === 'provider' ? 'registration' : 'client-registration');
+      } else {
+        // Simple login logic
+        if (user.type === 'provider') setCurrentView('dashboard');
+        else setCurrentView('landing');
+      }
     }
     setNextAction(null);
   };
 
   const handleFindService = () => {
-    if (currentView !== 'landing') {
-      setCurrentView('landing');
-      setTimeout(() => {
-        document.getElementById('hero-section')?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    } else {
+    setCurrentView('landing');
+    setTimeout(() => {
       document.getElementById('hero-section')?.scrollIntoView({ behavior: 'smooth' });
-    }
+    }, 100);
   };
 
   const handleProvideService = () => {
-    if (currentView !== 'landing') {
+    if (currentUser?.type === 'provider') {
+      setCurrentView('dashboard');
+    } else {
       setCurrentView('landing');
       setTimeout(() => {
         document.getElementById('provide-section')?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
-    } else {
-      document.getElementById('provide-section')?.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  const handleAddDispute = (type: string, reason: string, provider: Provider) => {
+    const newDispute: Dispute = {
+      id: Math.random().toString(36).substr(2, 9),
+      providerId: provider.id,
+      providerName: provider.name,
+      clientId: currentUser?.id || 'guest',
+      clientName: currentUser?.name || 'Client anonyme',
+      type,
+      description: reason,
+      status: 'open',
+      createdAt: new Date(),
+      messages: []
+    };
+    setDisputes(prev => [...prev, newDispute]);
+  };
+
+  const handleUpdateDispute = (disputeId: string, text: string) => {
+    setDisputes(prev => prev.map(d => {
+      if (d.id === disputeId) {
+        const newMessage: DisputeMessage = {
+          id: Math.random().toString(36).substr(2, 9),
+          senderId: currentUser.id,
+          senderName: currentUser.name,
+          senderType: currentUser.type || 'provider',
+          text,
+          timestamp: new Date()
+        };
+        return {
+          ...d,
+          messages: [...d.messages, newMessage],
+          status: 'pending_moderator'
+        };
+      }
+      return d;
+    }));
+  };
+
+  // Filter disputes for the current logged-in provider
+  const providerDisputes = useMemo(() => {
+    if (!currentUser || currentUser.type !== 'provider') return [];
+    const mockProviderId = MOCK_PROVIDERS[0].id; 
+    return disputes.filter(d => d.providerId === mockProviderId);
+  }, [disputes, currentUser]);
 
   return (
     <LanguageProvider>
@@ -218,27 +278,40 @@ const App: React.FC = () => {
         {currentView === 'landing' ? (
           <Landing onJoinPro={handleJoinPro} onPostRequest={handlePostRequest} onViewProfile={handleViewProfile} />
         ) : currentView === 'registration' ? (
-          <ProviderRegistration currentUser={currentUser} onComplete={() => setCurrentView('landing')} />
+          <ProviderRegistration currentUser={currentUser} onComplete={() => {
+            setCurrentUser({ ...currentUser, type: 'provider' });
+            setCurrentView('dashboard');
+          }} />
+        ) : currentView === 'client-registration' ? (
+          <ClientRegistration currentUser={currentUser} onComplete={() => {
+            setCurrentView('landing');
+          }} />
         ) : currentView === 'request-form' ? (
           <ServiceRequestForm onCancel={() => setCurrentView('landing')} onSubmit={(data) => { 
-            console.log(data); 
             setCurrentView('landing'); 
-            // Fix for "Property 'requestSuccess' does not exist" error.
             const lang = document.documentElement.lang as 'fr' | 'ar';
-            // @ts-ignore - access dynamically to avoid TS error before key is picked up
+            // @ts-ignore
             alert(TRANSLATIONS[lang].requestSuccess); 
           }} />
+        ) : currentView === 'dashboard' ? (
+          <ProviderDashboard 
+            disputes={providerDisputes} 
+            currentUser={currentUser} 
+            onUpdateDispute={handleUpdateDispute} 
+          />
         ) : (
           <ProviderProfile 
             provider={selectedProvider!} 
             currentUser={currentUser}
+            initialView={profileViewIntent}
             onBack={() => setCurrentView('landing')} 
-            onLoginRequired={() => {
+            onLoginRequired={(intent = 'details') => {
               setAuthInitialMode('login');
-              setNextAction({view: 'profile-view', data: selectedProvider});
+              setNextAction({view: 'profile-view', data: selectedProvider, intent});
               setIsAuthModalOpen(true);
             }}
             onDiscuss={() => {}}
+            onDisputeOpened={(type, reason) => handleAddDispute(type, reason, selectedProvider!)}
           />
         )}
         

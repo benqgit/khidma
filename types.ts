@@ -23,6 +23,7 @@ export interface ProviderReview {
   rating: number;
   comment: string;
   date: { fr: string; ar: string };
+  photos?: string[];
 }
 
 export interface Provider {
@@ -30,7 +31,7 @@ export interface Provider {
   userId: string;
   name: string;
   category: string;
-  categorySubServices?: string[]; // Liste des sous-services (ex: ["Nettoyage vitres", "Repassage"])
+  categorySubServices?: string[];
   city: string;
   neighborhood?: string;
   rating: number;
@@ -52,6 +53,29 @@ export interface Provider {
   equipment: { fr: string; ar: string };
   tags: { fr: string; ar: string }[];
   highlightedReview?: ProviderReview;
+  reviews?: ProviderReview[];
+}
+
+export interface DisputeMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  senderType: 'client' | 'provider' | 'moderator';
+  text: string;
+  timestamp: Date;
+}
+
+export interface Dispute {
+  id: string;
+  providerId: string;
+  providerName: string;
+  clientId: string;
+  clientName: string;
+  type: string;
+  description: string;
+  status: 'open' | 'pending_provider' | 'pending_moderator' | 'closed';
+  createdAt: Date;
+  messages: DisputeMessage[];
 }
 
 export interface SearchFilters {

@@ -30,6 +30,9 @@ const Layout: React.FC<LayoutProps> = ({
     setIsMenuOpen(false);
   };
 
+  // Condition to show "Proposer mes services"
+  const showProvideService = !currentUser || currentUser.type === 'provider';
+
   return (
     <div className={`min-h-screen flex flex-col ${isRTL ? 'font-arabic' : ''}`}>
       {/* Header */}
@@ -51,12 +54,14 @@ const Layout: React.FC<LayoutProps> = ({
                 >
                   {t('findService')}
                 </button>
-                <button 
-                  onClick={() => handleNavClick(onProvideService)} 
-                  className="text-gray-600 hover:text-blue-600 font-medium px-4 transition-colors"
-                >
-                  {t('provideService')}
-                </button>
+                {showProvideService && (
+                  <button 
+                    onClick={() => handleNavClick(onProvideService)} 
+                    className="text-gray-600 hover:text-blue-600 font-medium px-4 transition-colors"
+                  >
+                    {t('provideService')}
+                  </button>
+                )}
               </nav>
             </div>
             
@@ -71,8 +76,7 @@ const Layout: React.FC<LayoutProps> = ({
               <div className="hidden md:flex items-center gap-3">
                 {currentUser ? (
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-bold text-gray-700">{currentUser.identifier}</span>
-                    <button onClick={onLogout} className="text-red-500 font-bold hover:text-red-700">{t('logout')}</button>
+                    <button onClick={onLogout} className="text-red-500 font-bold hover:text-red-700 transition-colors">{t('logout')}</button>
                   </div>
                 ) : (
                   <>
@@ -100,7 +104,9 @@ const Layout: React.FC<LayoutProps> = ({
         {isMenuOpen && (
           <div className="md:hidden bg-white border-t px-4 py-4 flex flex-col gap-4 shadow-xl">
              <button onClick={() => handleNavClick(onFindService)} className="text-gray-700 font-bold text-start py-2">{t('findService')}</button>
-             <button onClick={() => handleNavClick(onProvideService)} className="text-gray-700 font-bold text-start py-2">{t('provideService')}</button>
+             {showProvideService && (
+               <button onClick={() => handleNavClick(onProvideService)} className="text-gray-700 font-bold text-start py-2">{t('provideService')}</button>
+             )}
              <div className="flex flex-col gap-2 pt-4 border-t">
                {currentUser ? (
                  <button onClick={onLogout} className="text-red-600 font-bold py-2 text-start">{t('logout')}</button>
@@ -158,15 +164,12 @@ const Layout: React.FC<LayoutProps> = ({
           <div className={`${isRTL ? 'text-right' : 'text-left'}`}>
             <h4 className="font-black text-gray-900 mb-6 uppercase tracking-wider text-sm">{t('footerFollowUs')}</h4>
             <div className={`flex gap-4 ${isRTL ? 'flex-row-reverse justify-end' : ''}`}>
-               {/* WhatsApp */}
                <a href="#" className="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 font-black hover:bg-green-200 transition-all hover:-translate-y-1 shadow-sm">
                  WA
                </a>
-               {/* Instagram */}
                <a href="#" className="w-12 h-12 bg-pink-100 rounded-2xl flex items-center justify-center text-pink-600 font-black hover:bg-pink-200 transition-all hover:-translate-y-1 shadow-sm">
                  IG
                </a>
-               {/* Facebook */}
                <a href="#" className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 font-black hover:bg-blue-200 transition-all hover:-translate-y-1 shadow-sm">
                  FB
                </a>

@@ -50,7 +50,7 @@ export const SUB_SERVICES: Record<string, { fr: string, ar: string }[]> = {
   cleaning: [
     { fr: 'Nettoyage vitres', ar: 'تنظيف الزجاج' },
     { fr: 'Ménage régulier', ar: 'تنظيف دوري' },
-    { fr: 'Nettoyage après travaux', ar: 'تنظيف après الأشغال' },
+    { fr: 'Nettoyage après travaux', ar: 'تنظيف après travaux' },
     { fr: 'Repassage', ar: 'كي الملابس' },
     { fr: 'Nettoyage de tapis', ar: 'تنظيف السجاد' },
     { fr: 'Désinfection', ar: 'تعقيم منزل' }
@@ -63,7 +63,7 @@ export const SUB_SERVICES: Record<string, { fr: string, ar: string }[]> = {
     { fr: 'Plomberie cuisine', ar: 'سباكة المطبخ' }
   ],
   painting: [
-    { fr: 'Peinture murs', ar: 'صباغة الجدرan' },
+    { fr: 'Peinture murs', ar: 'صباغة الجدران' },
     { fr: 'Peinture plafonds', ar: 'صباغة السقف' },
     { fr: 'Pose papier peint', ar: 'وضع ورق الحائط' },
     { fr: 'Peinture ferronnerie', ar: 'صباغة الحديد' },
@@ -92,7 +92,7 @@ export const SUB_SERVICES: Record<string, { fr: string, ar: string }[]> = {
     { fr: 'Coiffure à domicile', ar: 'حلاقة منزلية' },
     { fr: 'Maquillage événement', ar: 'مكياج للمناسبات' },
     { fr: 'Massage', ar: 'تدليك' },
-    { fr: 'Manucure/Pédicure', ar: 'تجمil الأظافر' }
+    { fr: 'Manucure/Pédicure', ar: 'تجميل الأظافر' }
   ],
   legal: [
     { fr: 'Bilan comptable', ar: 'حصيلة محاسبية' },
@@ -137,10 +137,8 @@ export const MOCK_PROVIDERS: Provider[] = [
     isVerified: true,
     isTop: true,
     isFast: true,
-    isEcoFriendly: true,
-    isExcellentOffer: true,
     isHighlyRequested: true,
-    avatar: 'https://i.pravatar.cc/150?u=mohamed',
+    avatar: 'https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&q=80&w=400',
     portfolio: [
       'https://images.unsplash.com/photo-1584622781564-1d9876a13d00?auto=format&fit=crop&q=80&w=800',
       'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&q=80&w=800',
@@ -161,57 +159,45 @@ export const MOCK_PROVIDERS: Provider[] = [
       comment: 'Top, je recommande vivement Mohamed pour son professionnalisme et sa discrétion.',
       date: { fr: 'Il y a 16 heures', ar: 'منذ 16 ساعة' }
     },
+    reviews: [
+      {
+        userName: 'Marion',
+        rating: 5,
+        comment: 'Top, je recommande vivement Mohamed pour son professionnalisme et sa discrétion. Le travail est soigné et il est très respectueux.',
+        date: { fr: 'Il y a 16 heures', ar: 'منذ 16 ساعة' },
+        photos: ['https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=400']
+      },
+      {
+        userName: 'Ahmed B.',
+        rating: 4,
+        comment: 'Très bon service de nettoyage de vitres. Mohamed est arrivé à l\'heure. Un petit oubli sur un coin mais corrigé immédiatement avec le sourire.',
+        date: { fr: 'Il y a 2 jours', ar: 'منذ يومين' }
+      },
+      {
+        userName: 'Sara L.',
+        rating: 5,
+        comment: 'Désinfection complète après emménagement. Impeccable ! Je me sens rassurer dans ma nouvelle maison.',
+        date: { fr: 'La semaine dernière', ar: 'الأسبوع الماضي' },
+        photos: [
+          'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&q=80&w=400',
+          'https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&q=80&w=400'
+        ]
+      }
+    ],
     bio: {
       fr: 'Professionnel du nettoyage éco-responsable avec une grande attention aux détails. Je m\'engage à utiliser des produits respectueux de l\'environnement pour la santé de votre foyer.',
       ar: 'محترف تنظيف مسؤول بيئيا مع اهتمام كبير بالتفاصيل. ألتزم باستخدام منتجات صديقة للبيئة من أجل صحة منزلك.'
-    }
-  },
-  {
-    id: '2',
-    userId: 'u2',
-    name: 'Youssef Plomberie',
-    category: 'plumbing',
-    categorySubServices: ['Réparation fuite', 'Débouchage canalisation', 'Installation sanitaire'],
-    city: 'Mohammedia',
-    neighborhood: 'Hay El Alia',
-    rating: 4.75,
-    reviewsCount: 124,
-    priceStarting: 150.00,
-    phone: '0671234567',
-    isVerified: true,
-    isTop: true,
-    isFast: true,
-    avatar: 'https://i.pravatar.cc/150?u=youssef',
-    portfolio: [
-      'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=800'
-    ],
-    realizedCount: 89,
-    experience: { fr: 'plus de 10 ans', ar: 'أكثر من 10 سنوات' },
-    equipment: { fr: 'Outillage complet plomberie', ar: 'معدات سباكة كاملة' },
-    tags: [
-      { fr: 'Dépannage urgent', ar: 'إصلاح مستعجل' },
-      { fr: 'Prix transparent', ar: 'أثمنة شفافة' }
-    ],
-    highlightedReview: {
-      userName: 'Ahmed',
-      rating: 5,
-      comment: 'Service impeccable et rapide, je n\'hésiterai pas à refaire appel à lui.',
-      date: { fr: 'Il y a 2 jours', ar: 'منذ يومين' }
-    },
-    bio: {
-      fr: 'Spécialiste plomberie et chauffage. Intervention rapide pour toutes vos urgences de fuites ou d\'installations sanitaires.',
-      ar: 'متخصص سباكة وتدفئة. تدخل سريع لجميع حالات الطوارئ المتعلقة بالتسربات أو التركيبات الصحية.'
     }
   }
 ];
 
 export const DISPUTE_TYPES = [
   { id: 'behavior', label: { fr: 'Comportement inapproprié', ar: 'سلوك غير لائق' } },
-  { id: 'price', label: { fr: 'Prix excessif / Fraude', ar: 'ثمن باهظ / غش' } },
-  { id: 'quality', label: { fr: 'Mauvaise qualité du travail', ar: 'جودة عمل ضعيفة' } },
-  { id: 'unfinished', label: { fr: 'Travail non terminé', ar: 'عمل غير مكتمل' } },
-  { id: 'delay', label: { fr: 'Retard important', ar: 'تأخر كبير' } },
-  { id: 'other', label: { fr: 'Autre', ar: 'سبب آخر' } }
+  { id: 'price', label: { fr: 'Tarification abusive / Fraude', ar: 'تسعير مبالغ فيه / غش' } },
+  { id: 'quality', label: { fr: 'Qualité de service insuffisante', ar: 'جودة خدمة غير كافية' } },
+  { id: 'unfinished', label: { fr: 'Prestation non finalisée', ar: 'خدمة غير مكتملة' } },
+  { id: 'delay', label: { fr: 'Retard ou absence injustifiée', ar: 'تأخر أو غياب غير مبرر' } },
+  { id: 'other', label: { fr: 'Autre motif', ar: 'سبب آخر' } }
 ];
 
 export const TRANSLATIONS = {
@@ -229,20 +215,20 @@ export const TRANSLATIONS = {
     register: "Inscription",
     next: "Suivant",
     previous: "Précédent",
-    finish: "Terminer",
+    finish: "Finaliser",
     step: "Étape",
-    personalInfo: "Informations personnelles",
+    personalInfo: "Données personnelles",
     identityVerif: "Vérification d'identité",
     zoneActivity: "Zone d'activité",
     skills: "Compétences & Services",
     pricing: "Tarification",
     portfolio: "Portfolio",
     availability: "Disponibilités",
-    payments: "Paiements",
-    preferences: "Préférences",
-    fullName: "Nom complet",
-    phone: "Numéro de téléphone",
-    email: "Email *",
+    fullName: "NOM COMPLET *",
+    fullNameAr: "NOM COMPLET (ARABISÉ)",
+    phone: "TÉLÉPHONE MOBILE *",
+    email: "ADRESSE E-MAIL",
+    whatsapp: "WHATSAPP (OPTIONNEL)",
     verified: "Vérifié",
     startingFrom: "À partir de",
     contactWhatsApp: "Contacter sur WhatsApp",
@@ -317,19 +303,19 @@ export const TRANSLATIONS = {
     footerHowItWorks: "Comment ça marche",
     footerFaq: "FAQ",
     footerFollowUs: "Suivez-nous",
-    authWelcome: "Bienvenue",
-    authSubtitle: "Connectez-vous pour continuer",
+    authWelcome: "Bienvenue sur Khidma.ma",
+    authSubtitle: "Identifiez-vous pour accéder à nos services.",
     resetPasswordTitle: "Réinitialiser le mot de passe",
     resetPasswordSubtitle: "Entrez votre email ou téléphone",
     verifyAccountTitle: "Vérification",
     verifyEmailSent: "Lien envoyé à",
     verifyPhoneSent: "Code envoyé à",
     googleContinue: "Continuer avec Google",
-    authByEmail: "Email",
-    authByPhone: "Téléphone",
-    passwordLabel: "Mot de passe",
+    authByEmail: "ADRESSE E-MAIL",
+    authByPhone: "TÉLÉPHONE",
+    passwordLabel: "MOT DE PASSE",
     forgotPassword: "Mot de passe oublié ?",
-    confirmPassword: "Confirmer le mot de passe",
+    confirmPassword: "CONFIRMATION",
     enterOtpPlaceholder: "Code reçu",
     resendCode: "Renvoyer le code",
     createAccount: "Créer un compte",
@@ -337,10 +323,9 @@ export const TRANSLATIONS = {
     verifyButton: "Vérifier",
     backToLogin: "Retour à la connexion",
     noAccount: "Pas de compte ?",
-    haveAccount: "Déjà un compte ?",
+    haveAccount: "Déjà membre ?",
     passwordsDontMatch: "Les mots de passe ne correspondent pas",
     logout: "Déconnexion",
-    fullNameAr: "Nom complet (Arabe)",
     budgetMinLabel: "Budget Min (DH)",
     budgetMaxLabel: "Budget Max (DH)",
     ratingMinLabel: "Note Min (★)",
@@ -348,7 +333,22 @@ export const TRANSLATIONS = {
     applyFilters: "Appliquer les filtres",
     clearAll: "Effacer tout",
     allRatings: "Toutes",
-    disputeTypeLabel: "Type de litige"
+    disputeTypeLabel: "Type de litige",
+    accountTypeLabel: "Type de compte",
+    accountTypeClient: "Client",
+    accountTypeProvider: "Prestataire",
+    accountTypeDesc: "Comment souhaitez-vous utiliser Khidma.ma ?",
+    uniqueAccountError: "Un compte avec ces coordonnées existe déjà sous un autre type.",
+    finalProfileTitle: "Finalisez votre profil",
+    finalProfileSubtitle: "Quelques détails pour mieux vous servir sur Khidma.ma",
+    giveReview: "DONNER MON AVIS",
+    reviewTitle: "Votre avis compte",
+    reviewSubtitle: "Partagez votre expérience avec ce prestataire.",
+    reviewRatingLabel: "Note globale",
+    reviewCommentLabel: "Commentaire détaillé",
+    reviewPhotosLabel: "Photos de la prestation",
+    reviewSubmit: "Publier l'avis",
+    reviewSuccess: "Merci pour votre avis ! Il sera publié après modération.",
   },
   ar: {
     appName: "خدمة.ما",
@@ -373,11 +373,11 @@ export const TRANSLATIONS = {
     pricing: "التسعير",
     portfolio: "معرض الأعمال",
     availability: "التوفر",
-    payments: "الأداء",
-    preferences: "التفضيلات",
-    fullName: "الاسم الكامل",
-    phone: "رقم الهاتف",
-    email: "البريد الإلكتروني *",
+    fullName: "الاسم الكامل *",
+    fullNameAr: "الاسم الكامل (بالعربية)",
+    phone: "رقم الهاتف المحمول *",
+    email: "البريد الإلكتروني",
+    whatsapp: "واتساب (اختياري)",
     verified: "موثق",
     startingFrom: "ابتداءً من",
     contactWhatsApp: "تواصل عبر الواتساب",
@@ -452,7 +452,7 @@ export const TRANSLATIONS = {
     footerHowItWorks: "كيف يعمل الموقع",
     footerFaq: "الأسئلة الشائعة",
     footerFollowUs: "تابعنا",
-    authWelcome: "مرحباً بك",
+    authWelcome: "مرحباً بك في خدمة.ما",
     authSubtitle: "سجل الدخول للمتابعة",
     resetPasswordTitle: "إعادة تعيين كلمة المرور",
     resetPasswordSubtitle: "أدخل بريدك الإلكتروني أو هاتفك",
@@ -468,14 +468,13 @@ export const TRANSLATIONS = {
     enterOtpPlaceholder: "الرمز المستلم",
     resendCode: "إعادة إرسال الرمز",
     createAccount: "إنشاء حساب",
-    sendResetLink: "إرسال الرابط",
+    sendResetLink: "إعادة تعيين",
     verifyButton: "تحقق",
     backToLogin: "العودة لتسجيل الدخول",
     noAccount: "ليس لديك حساب؟",
     haveAccount: "لديك حساب بالفعل؟",
     passwordsDontMatch: "كلمات المرور غير متطابقة",
     logout: "تسجيل الخروج",
-    fullNameAr: "الاسم الكامل (بالعربية)",
     budgetMinLabel: "الميزانية الدنيا (درهم)",
     budgetMaxLabel: "الميزانية القصوى (درهم)",
     ratingMinLabel: "أقل نقطة (★)",
@@ -483,6 +482,21 @@ export const TRANSLATIONS = {
     applyFilters: "تطبيق الفلاتر",
     clearAll: "مسح الكل",
     allRatings: "الكل",
-    disputeTypeLabel: "نوع النزاع"
+    disputeTypeLabel: "نوع النزاع",
+    accountTypeLabel: "نوع الحساب",
+    accountTypeClient: "زبون",
+    accountTypeProvider: "مهني",
+    accountTypeDesc: "كيف تريد استخدام خدمة.ما؟",
+    uniqueAccountError: "هناك حساب بهذه المعلومات موجود بالفعل بنوع آخر.",
+    finalProfileTitle: "أكمل ملفك الشخصي",
+    finalProfileSubtitle: "بعض التفاصيل لخدمتكم بشكل أفضل على خدمة.ما",
+    giveReview: "تقديم تقييم",
+    reviewTitle: "رأيك يهمنا",
+    reviewSubtitle: "شارك تجربتك مع هذا المهني.",
+    reviewRatingLabel: "التقييم العام",
+    reviewCommentLabel: "تعليق مفصل",
+    reviewPhotosLabel: "صور الخدمة",
+    reviewSubmit: "نشر التقييم",
+    reviewSuccess: "شكراً على تقييمك! سيتم نشره بعد المراجعة.",
   }
 };

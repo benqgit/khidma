@@ -11,11 +11,13 @@ interface AuthModalProps {
 
 type AuthView = 'login' | 'register' | 'forgot-password' | 'verify-email' | 'verify-otp';
 type AuthMethod = 'email' | 'phone';
+type AccountType = 'client' | 'provider';
 
 const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess, initialMode = 'login' }) => {
   const { t, language, isRTL } = useLanguage();
   const [view, setView] = useState<AuthView>(initialMode);
   const [authMethod, setAuthMethod] = useState<AuthMethod>('email');
+  const [accountType, setAccountType] = useState<AccountType>('client');
   
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -28,7 +30,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess, initi
 
   useEffect(() => {
     if (isOpen) {
-      setView(initialMode);
+      setView(initialMode === 'register' ? 'register' : 'login');
       setErrors({});
     }
   }, [isOpen, initialMode]);
@@ -78,23 +80,28 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess, initi
       setIsLoading(false);
       
       if (view === 'register') {
+        // Simuler la vérification d'unicité (client vs prestataire)
+        const mockEmailExistantAutreProfil = "pro@example.com";
+        if (email === mockEmailExistantAutreProfil) {
+          setErrors({ form: t('uniqueAccountError') });
+          return;
+        }
+        // Proceed to verification
         setView(authMethod === 'email' ? 'verify-email' : 'verify-otp');
       } else if (view === 'login' || view === 'verify-otp' || view === 'verify-email') {
         onSuccess({ 
-          name: 'Utilisateur', 
+          id: Math.random().toString(36).substr(2, 9),
+          name: authMethod === 'email' ? email.split('@')[0] : 'Utilisateur', 
           identifier: authMethod === 'email' ? email : phone,
-          method: authMethod 
+          method: authMethod,
+          type: accountType,
+          isNew: view !== 'login'
         });
       } else if (view === 'forgot-password') {
         setView('login');
         alert(language === 'fr' ? 'Lien envoyé !' : 'تم إرسال الرابط !');
       }
-    }, 1500);
-  };
-
-  const handlePhoneInput = (val: string) => {
-    const cleaned = val.replace(/[^0-9]/g, '').slice(0, 10);
-    setPhone(cleaned);
+    }, 1200);
   };
 
   const renderTitleSection = () => {
@@ -110,9 +117,9 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess, initi
     }
 
     return (
-      <div className={`mb-8 ${isRTL ? 'text-right' : 'text-left'}`}>
-        <h2 className="text-2xl font-black text-gray-900 mb-2">{title}</h2>
-        <p className="text-gray-500 font-medium">{subtitle}</p>
+      <div className={`mb-6 ${isRTL ? 'text-right' : 'text-left'}`}>
+        <h2 className="text-xl font-bold text-gray-900 mb-1 tracking-tight">{title}</h2>
+        <p className="text-gray-500 text-sm font-medium">{subtitle}</p>
       </div>
     );
   };
@@ -121,52 +128,78 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess, initi
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-blue-900/40 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
 
-      <div className="relative bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-        <div className="p-8 md:p-10">
-          <div className="flex justify-between items-center mb-8">
-            <div className="text-2xl font-black text-blue-900 flex items-center gap-2">
-              <span className="text-2xl">🇲🇦</span>
+      <div className="relative bg-white w-full max-w-md rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+        <div className="p-8">
+          <div className="flex justify-between items-center mb-6">
+            <div className="text-lg font-bold text-blue-900 flex items-center gap-2">
+              <span className="text-xl">🇲🇦</span>
               {t('appName')}
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full text-gray-400 hover:text-gray-600 transition-colors">
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full text-gray-400 transition-colors">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
 
           {renderTitleSection()}
 
-          <div className="space-y-6">
+          {errors.form && (
+            <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl flex items-center gap-3 text-red-600 font-bold text-xs">
+              <span>⚠️</span>
+              {errors.form}
+            </div>
+          )}
+
+          <div className="space-y-4">
+            {/* Account Type Selection integrated at the top for Registration */}
+            {view === 'register' && (
+              <div className="p-1 bg-gray-100 rounded-2xl flex gap-1 mb-2">
+                <button 
+                  onClick={() => setAccountType('client')}
+                  className={`flex-1 py-3 rounded-xl font-black text-xs transition-all flex items-center justify-center gap-2 ${accountType === 'client' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+                >
+                  <span className="text-base">👤</span>
+                  {t('accountTypeClient')}
+                </button>
+                <button 
+                  onClick={() => setAccountType('provider')}
+                  className={`flex-1 py-3 rounded-xl font-black text-xs transition-all flex items-center justify-center gap-2 ${accountType === 'provider' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+                >
+                  <span className="text-base">🛠️</span>
+                  {t('accountTypeProvider')}
+                </button>
+              </div>
+            )}
+
             {(view === 'login' || view === 'register') && (
               <>
                 <button 
-                  onClick={() => onSuccess({ name: 'Google User', email: 'google@gmail.com' })}
-                  className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-100 p-4 rounded-2xl font-black text-gray-700 hover:bg-gray-50 hover:border-blue-200 transition-all shadow-sm active:scale-[0.98]"
+                  onClick={() => onSuccess({ name: 'Google User', email: 'google@gmail.com', type: accountType, isNew: true })}
+                  className="w-full flex items-center justify-center gap-3 bg-white border border-gray-100 p-3.5 rounded-xl font-bold text-gray-700 hover:bg-gray-50 transition-all shadow-sm active:scale-[0.98]"
                 >
                   <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
                   {t('googleContinue')}
                 </button>
-                <div className="flex items-center gap-4 py-2">
+                <div className="flex items-center gap-4 py-1">
                   <div className="h-px bg-gray-100 flex-1"></div>
-                  <span className="text-xs font-black text-gray-400 uppercase tracking-widest">ou</span>
+                  <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest px-2">ou</span>
                   <div className="h-px bg-gray-100 flex-1"></div>
                 </div>
               </>
             )}
 
-            {/* Radio Selection for Method */}
             {(view === 'login' || view === 'register' || view === 'forgot-password') && (
-              <div className={`flex p-1 bg-gray-100 rounded-2xl gap-1 ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <div className={`flex p-1 bg-gray-50 rounded-xl gap-1 ${isRTL ? 'flex-row-reverse' : ''}`}>
                 <button 
                   onClick={() => setAuthMethod('email')}
-                  className={`flex-1 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all ${authMethod === 'email' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+                  className={`flex-1 py-2.5 rounded-lg font-bold text-[11px] uppercase tracking-wider transition-all ${authMethod === 'email' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-500'}`}
                 >
                   {t('authByEmail')}
                 </button>
                 <button 
                   onClick={() => setAuthMethod('phone')}
-                  className={`flex-1 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all ${authMethod === 'phone' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+                  className={`flex-1 py-2.5 rounded-lg font-bold text-[11px] uppercase tracking-wider transition-all ${authMethod === 'phone' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400 hover:text-gray-500'}`}
                 >
                   {t('authByPhone')}
                 </button>
@@ -177,15 +210,13 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess, initi
               {(view === 'login' || view === 'register' || view === 'forgot-password') && (
                 authMethod === 'email' ? (
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">{t('email')}</label>
-                    <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={`w-full p-4 border-2 rounded-2xl outline-none font-bold text-gray-900 transition-all ${errors.email ? 'border-red-500 bg-red-50' : 'bg-gray-50 border-transparent focus:border-blue-500 focus:bg-white'}`} placeholder="contact@example.com" />
-                    {errors.email && <p className="text-red-500 text-[10px] font-black px-2">{errors.email}</p>}
+                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-2">{t('authByEmail')}</label>
+                    <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={`w-full p-3.5 border rounded-xl outline-none font-medium text-sm transition-all ${errors.email ? 'border-red-400 bg-red-50' : 'bg-white border-gray-100 focus:border-blue-500'}`} placeholder="votre@email.com" />
                   </div>
                 ) : (
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">{t('phone')}</label>
-                    <input type="text" inputMode="numeric" required value={phone} onChange={(e) => handlePhoneInput(e.target.value)} className={`w-full p-4 border-2 rounded-2xl outline-none font-bold text-gray-900 transition-all ${errors.phone ? 'border-red-500 bg-red-50' : 'bg-gray-50 border-transparent focus:border-blue-500 focus:bg-white'}`} placeholder="06 00 00 00 00" />
-                    {errors.phone && <p className="text-red-500 text-[10px] font-black px-2">{errors.phone}</p>}
+                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-2">{t('authByPhone')}</label>
+                    <input type="text" inputMode="numeric" required value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))} className={`w-full p-3.5 border rounded-xl outline-none font-medium text-sm transition-all ${errors.phone ? 'border-red-400 bg-red-50' : 'bg-white border-gray-100 focus:border-blue-500'}`} placeholder="06 00 00 00 00" />
                   </div>
                 )
               )}
@@ -193,49 +224,40 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess, initi
               {(view === 'login' || view === 'register') && (
                 <div className="space-y-1">
                   <div className="flex justify-between items-center px-2">
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('passwordLabel')}</label>
-                    {view === 'login' && <button type="button" onClick={() => setView('forgot-password')} className="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-800">{t('forgotPassword')}</button>}
+                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{t('passwordLabel')}</label>
+                    {view === 'login' && <button type="button" onClick={() => setView('forgot-password')} className="text-[10px] font-bold text-blue-600 uppercase tracking-widest hover:text-blue-800">{t('forgotPassword')}</button>}
                   </div>
-                  <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className={`w-full p-4 border-2 rounded-2xl outline-none font-bold text-gray-900 transition-all ${errors.password ? 'border-red-500 bg-red-50' : 'bg-gray-50 border-transparent focus:border-blue-500 focus:bg-white'}`} placeholder="••••••••" />
-                  {errors.password && <p className="text-red-500 text-[10px] font-black px-2">{errors.password}</p>}
+                  <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className={`w-full p-3.5 border rounded-xl outline-none font-medium text-sm transition-all ${errors.password ? 'border-red-400 bg-red-50' : 'bg-white border-gray-100 focus:border-blue-500'}`} placeholder="••••••••" />
                 </div>
               )}
 
               {view === 'register' && (
-                <div className="space-y-1 animate-in slide-in-from-top-2 duration-300">
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">{t('confirmPassword')}</label>
-                  <input type="password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={`w-full p-4 border-2 rounded-2xl outline-none font-bold text-gray-900 transition-all ${errors.confirmPassword ? 'border-red-500 bg-red-50' : 'bg-gray-50 border-transparent focus:border-blue-500 focus:bg-white'}`} placeholder="••••••••" />
-                  {errors.confirmPassword && <p className="text-red-500 text-[10px] font-black px-2">{errors.confirmPassword}</p>}
+                <div className="space-y-1 animate-in slide-in-from-top-1 duration-200">
+                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-2">{t('confirmPassword')}</label>
+                  <input type="password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={`w-full p-3.5 border rounded-xl outline-none font-medium text-sm transition-all ${errors.confirmPassword ? 'border-red-400 bg-red-50' : 'bg-white border-gray-100 focus:border-blue-500'}`} placeholder="••••••••" />
                 </div>
               )}
 
               {view === 'verify-otp' && (
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">{t('enterOtpPlaceholder')}</label>
-                  <input type="text" maxLength={6} required value={otp} onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))} className="w-full p-5 border-2 border-blue-100 rounded-2xl outline-none font-black text-center text-3xl tracking-[1rem] text-blue-600 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 transition-all" />
-                  <button type="button" className="w-full text-xs font-black text-blue-600 uppercase mt-4">{t('resendCode')}</button>
-                </div>
-              )}
-
-              {view === 'verify-email' && (
-                <div className="py-8 text-center animate-pulse">
-                  <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-10 h-10 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                <div className="space-y-4">
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">{t('enterOtpPlaceholder')}</label>
+                    <input type="text" maxLength={6} required value={otp} onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ''))} className="w-full p-4 border rounded-xl outline-none font-bold text-center text-3xl tracking-widest text-blue-600 border-blue-100 focus:border-blue-500 transition-all" />
                   </div>
-                  <button type="button" onClick={handleAction} className="text-blue-600 font-black hover:underline">{language === 'fr' ? "J'ai cliqué sur le lien" : "لقد ضغطت على الرابط"}</button>
+                  <button type="button" className="w-full text-xs font-bold text-blue-600 uppercase tracking-widest hover:text-blue-800">{t('resendCode')}</button>
                 </div>
               )}
 
               <button 
                 type="submit" 
                 disabled={isLoading}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white p-5 rounded-2xl font-black text-lg shadow-xl shadow-blue-200 transition-all active:scale-[0.98] flex items-center justify-center gap-3"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-xl font-bold text-sm shadow-lg shadow-blue-100 transition-all active:scale-[0.98] flex items-center justify-center gap-2 mt-2"
               >
                 {isLoading ? (
-                  <div className="w-6 h-6 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                 ) : (
                   view === 'login' ? t('login') : 
-                  view === 'register' ? t('createAccount') : 
+                  view === 'register' ? t('next') : 
                   view === 'forgot-password' ? t('sendResetLink') : 
                   t('verifyButton')
                 )}
@@ -245,13 +267,13 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess, initi
 
           <div className="mt-8 text-center">
             {view === 'forgot-password' ? (
-              <button onClick={() => setView('login')} className="text-gray-500 font-bold hover:text-blue-600 transition-colors">{t('backToLogin')}</button>
+              <button onClick={() => setView('login')} className="text-gray-500 font-bold hover:text-blue-600 transition-colors text-xs">{t('backToLogin')}</button>
             ) : (view === 'login' || view === 'register') ? (
-              <button onClick={() => setView(view === 'login' ? 'register' : 'login')} className="text-gray-500 font-bold hover:text-blue-600 transition-colors">
+              <button onClick={() => setView(view === 'login' ? 'register' : 'login')} className="text-gray-500 font-bold hover:text-blue-600 transition-colors text-xs">
                 {view === 'login' ? (
-                  <span>{t('noAccount')} <span className="text-blue-600 font-black">{t('register')}</span></span>
+                  <span>{t('noAccount')} <span className="text-blue-600 font-bold underline-offset-4 hover:underline">{t('register')}</span></span>
                 ) : (
-                  <span>{t('haveAccount')} <span className="text-blue-600 font-black">{t('login')}</span></span>
+                  <span>{t('haveAccount')} <span className="text-blue-600 font-bold underline-offset-4 hover:underline">{t('login')}</span></span>
                 )}
               </button>
             ) : null}
