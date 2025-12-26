@@ -17,11 +17,10 @@ import { Provider, Dispute, DisputeMessage } from './types';
 
 interface LandingProps {
   onJoinPro: () => void;
-  onPostRequest: () => void;
   onViewProfile: (provider: Provider) => void;
 }
 
-const Landing: React.FC<LandingProps> = ({ onJoinPro, onPostRequest, onViewProfile }) => {
+const Landing: React.FC<LandingProps> = ({ onJoinPro, onViewProfile }) => {
   const { t, language, isRTL } = useLanguage();
   
   const [searchParams, setSearchParams] = useState({
@@ -81,7 +80,7 @@ const Landing: React.FC<LandingProps> = ({ onJoinPro, onPostRequest, onViewProfi
 
   return (
     <div className="bg-white">
-      <Hero onSearch={handleSearch} onPostRequest={onPostRequest} currentFilters={searchParams} />
+      <Hero onSearch={handleSearch} currentFilters={searchParams} />
       
       {/* Popular Categories */}
       <section className="py-12 bg-gray-50/50">
@@ -156,6 +155,7 @@ const App: React.FC = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState<'login' | 'register'>('login');
   const [authInitialAccountType, setAuthInitialAccountType] = useState<'client' | 'provider'>('client');
+  const [authLockType, setAuthLockType] = useState(false);
   const [nextAction, setNextAction] = useState<{view: string, data?: any, intent?: 'details' | 'dispute'} | null>(null);
 
   // Dynamic disputes state
@@ -166,17 +166,8 @@ const App: React.FC = () => {
     else { 
       setAuthInitialMode('register'); 
       setAuthInitialAccountType('provider');
+      setAuthLockType(true);
       setNextAction({view: 'registration'}); 
-      setIsAuthModalOpen(true); 
-    }
-  };
-
-  const handlePostRequest = () => {
-    if (currentUser) setCurrentView('request-form');
-    else { 
-      setAuthInitialMode('login'); 
-      setAuthInitialAccountType('client');
-      setNextAction({view: 'request-form'}); 
       setIsAuthModalOpen(true); 
     }
   };
@@ -282,11 +273,13 @@ const App: React.FC = () => {
         onLogin={() => { 
           setAuthInitialMode('login'); 
           setAuthInitialAccountType('client');
+          setAuthLockType(false);
           setIsAuthModalOpen(true); 
         }} 
         onRegister={() => { 
           setAuthInitialMode('register'); 
           setAuthInitialAccountType('client');
+          setAuthLockType(false);
           setIsAuthModalOpen(true); 
         }} 
         currentUser={currentUser}
@@ -295,7 +288,7 @@ const App: React.FC = () => {
         onProvideService={handleProvideService}
       >
         {currentView === 'landing' ? (
-          <Landing onJoinPro={handleJoinPro} onPostRequest={handlePostRequest} onViewProfile={handleViewProfile} />
+          <Landing onJoinPro={handleJoinPro} onViewProfile={handleViewProfile} />
         ) : currentView === 'registration' ? (
           <ProviderRegistration currentUser={currentUser} onComplete={() => {
             setCurrentUser({ ...currentUser, type: 'provider' });
@@ -340,6 +333,7 @@ const App: React.FC = () => {
           onSuccess={handleAuthSuccess} 
           initialMode={authInitialMode}
           initialAccountType={authInitialAccountType}
+          isTypeLocked={authLockType}
         />
       </Layout>
     </LanguageProvider>
