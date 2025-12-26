@@ -149,14 +149,16 @@ const Landing: React.FC<LandingProps> = ({ onJoinPro, onViewProfile }) => {
 
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<'landing' | 'registration' | 'client-registration' | 'request-form' | 'profile-view' | 'dashboard'>('landing');
-  const [profileViewIntent, setProfileViewIntent] = useState<'details' | 'dispute'>('details');
+  // Fixed type to include 'review' as allowed profile view intent
+  const [profileViewIntent, setProfileViewIntent] = useState<'details' | 'dispute' | 'review'>('details');
   const [selectedProvider, setSelectedProvider] = useState<Provider | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState<'login' | 'register'>('login');
   const [authInitialAccountType, setAuthInitialAccountType] = useState<'client' | 'provider'>('client');
   const [authLockType, setAuthLockType] = useState(false);
-  const [nextAction, setNextAction] = useState<{view: string, data?: any, intent?: 'details' | 'dispute'} | null>(null);
+  // Fixed type to include 'review' in intent to satisfy TypeScript checks when calling ProviderProfile.onLoginRequired
+  const [nextAction, setNextAction] = useState<{view: string, data?: any, intent?: 'details' | 'dispute' | 'review'} | null>(null);
 
   // Dynamic disputes state
   const [disputes, setDisputes] = useState<Dispute[]>([]);

@@ -22,6 +22,7 @@ interface RegistrationData {
   categorySubServices: Record<string, string[]>;
   categoryOtherServicesInput: Record<string, string>; // Temporaire pour la saisie
   experience: string;
+  bio: string;
   minPrice: string;
   stdPrice: string;
   hourlyPrice: string;
@@ -86,6 +87,7 @@ const ProviderRegistration: React.FC<ProviderRegistrationProps> = ({ onComplete,
     categorySubServices: {},
     categoryOtherServicesInput: {},
     experience: '',
+    bio: '',
     minPrice: '',
     stdPrice: '',
     hourlyPrice: '',
@@ -142,6 +144,7 @@ const ProviderRegistration: React.FC<ProviderRegistrationProps> = ({ onComplete,
     else if (step === 3) {
       if (data.selectedCategories.length === 0) newErrors.categories = language === 'fr' ? 'Veuillez sélectionner au moins une catégorie' : 'يرجى اختيار فئة واحدة على الأقل';
       if (!data.experience.trim()) newErrors.experience = t('fieldRequired');
+      if (!data.bio.trim()) newErrors.bio = t('fieldRequired');
     }
     else if (step === 4) {
       if (!data.minPrice || Number(data.minPrice) <= 0) newErrors.minPrice = t('fieldRequired');
@@ -394,8 +397,9 @@ const ProviderRegistration: React.FC<ProviderRegistrationProps> = ({ onComplete,
 
       case 3:
         return (
-          <div className="space-y-10 animate-in fade-in duration-300">
+          <div className="space-y-10 animate-in fade-in duration-300 pb-10">
             <h3 className={`text-2xl font-bold text-slate-900 ${isRTL ? 'text-right' : 'text-left'}`}>{t('skills')}</h3>
+            
             <div className="space-y-2">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {CATEGORIES.map(cat => (
@@ -407,14 +411,29 @@ const ProviderRegistration: React.FC<ProviderRegistrationProps> = ({ onComplete,
               </div>
               <ErrorMessage field="categories" />
             </div>
-            
-            <div className="space-y-8">
+
+            <div className="space-y-10 border-t border-slate-100 pt-8">
               <div className="space-y-1">
                 <label className={labelClasses}>{t('experienceLabel')}</label>
                 <input type="text" className={inputClasses('experience')} value={data.experience} onChange={e => updateData({ experience: e.target.value.replace(/[^0-9]/g, '').slice(0,2) })} placeholder="Ex: 5" />
                 <ErrorMessage field="experience" />
               </div>
 
+              {/* Champ Biographie unique - Traduit selon la langue */}
+              <div className="space-y-2">
+                <label className={labelClasses}>{t('bioLabel')}</label>
+                <textarea 
+                  className={`w-full h-40 p-4 rounded-xl border-2 outline-none font-bold transition-all text-sm border-slate-100 bg-slate-50/50 focus:border-slate-900 focus:bg-white text-slate-900 placeholder:text-slate-300 resize-none leading-relaxed ${isRTL ? 'text-right' : 'text-left'}`} 
+                  value={data.bio} 
+                  onChange={e => updateData({ bio: e.target.value })} 
+                  placeholder={t('bioPlaceholder')} 
+                  dir={isRTL ? 'rtl' : 'ltr'}
+                />
+                <ErrorMessage field="bio" />
+              </div>
+            </div>
+            
+            <div className="space-y-8 mt-4">
               {data.selectedCategories.map(catId => {
                 const cat = CATEGORIES.find(c => c.id === catId);
                 const predefinedSubs = SUB_SERVICES[catId] || [];
@@ -436,7 +455,6 @@ const ProviderRegistration: React.FC<ProviderRegistrationProps> = ({ onComplete,
                       ))}
                     </div>
 
-                    {/* Affichage des "Autres" déjà ajoutés pour les retirer si besoin */}
                     <div className={`flex flex-wrap gap-2 ${isRTL ? 'justify-end' : 'justify-start'}`}>
                        {currentSubs.filter(s => !predefinedSubs.find(p => p.fr === s)).map(other => (
                          <div key={other} className="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center gap-2">
@@ -446,7 +464,6 @@ const ProviderRegistration: React.FC<ProviderRegistrationProps> = ({ onComplete,
                        ))}
                     </div>
 
-                    {/* Champ "Autres" avec bouton de validation (conformément à l'image) */}
                     <div className="pt-2 border-t border-slate-100 mt-4">
                       <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest px-1 block mb-3">{t('otherServices')}</label>
                       <div className={`flex gap-3 items-stretch ${isRTL ? 'flex-row-reverse' : ''}`}>
