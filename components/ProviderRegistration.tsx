@@ -151,7 +151,7 @@ const ProviderRegistration: React.FC<ProviderRegistrationProps> = ({ onComplete,
       if (!data.stdPrice || Number(data.stdPrice) <= 0) newErrors.stdPrice = t('fieldRequired');
     }
     else if (step === 5) {
-      if (data.languages.length === 0) newErrors.languages = language === 'fr' ? 'Sélectionnez au moins une langue' : 'اختر لغة واحدة على الأقل';
+      if (data.languages.length === 0) newErrors.languages = language === 'fr' ? 'Sélectionnez au moins une langue' : 'اختر لغة واحدة auf الأقل';
     }
 
     setErrors(newErrors);
@@ -369,7 +369,7 @@ const ProviderRegistration: React.FC<ProviderRegistrationProps> = ({ onComplete,
               </div>
               <div className="space-y-1">
                 <label className={labelClasses}>{t('neighborhoods')}</label>
-                <div className={`flex gap-2 ${isRTL ? 'flex-row-reverse' : 'flex-row'}`}>
+                <div className="flex gap-2">
                   <select className={inputClasses('tempNeighborhood') + " flex-1"} value={tempNeighborhood} onChange={e => setTempNeighborhood(e.target.value)}>
                     <option value="">{t('allNeighborhoods')}</option>
                     {availableNeighborhoods.map(n => <option key={n.fr} value={n.fr}>{n[language]}</option>)}
